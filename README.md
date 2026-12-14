@@ -2,36 +2,39 @@
 
 ## 1. Project Overview
 
-This project develops an end-to-end Credit Risk Analytics and Loan Default Prediction System using Python, SQL, Machine Learning and Streamlit.
+An end-to-end Credit Risk Analytics and Loan Default Prediction System built using Python, SQL, Machine Learning, SHAP and Streamlit.
 
-The objective is to analyze loan applicant information, identify patterns associated with loan defaults, train machine learning models, explain model predictions and build an interactive application for estimating default probability.
+The project analyzes historical loan applicant information, identifies patterns associated with loan defaults, compares machine learning models, explains predictions and provides an interactive prediction application.
 
-**Project context:** Designed as a learning and portfolio project relevant to Data Scientist / Associate Data Scientist roles in financial services, including Bajaj Finance and Bajaj Finserv.
+**Project context:** Financial services and credit risk analytics portfolio project relevant to Data Scientist / Associate Data Scientist roles, including Bajaj Finance and Bajaj Finserv.
 
 **Dataset:** Public Kaggle Credit Risk Dataset. This project does not use actual Bajaj Finance customer data.
 
 ## 2. Business Problem
 
-Financial institutions need to assess credit risk when evaluating loan applications.
+Financial institutions need to evaluate credit risk when assessing loan applications.
 
-This project explores how historical applicant and loan information can be used to:
+This project explores how historical applicant and loan information can help:
 
 - Identify applicants with a higher likelihood of default.
 - Understand factors associated with loan repayment risk.
-- Compare different machine learning classification models.
+- Compare machine learning classification models.
 - Explain model predictions using SHAP.
-- Demonstrate a reusable loan default prediction application.
+- Explore classification threshold trade-offs.
+- Demonstrate an interactive loan default prediction application.
 
 ## 3. Dataset Information
 
-The dataset contains 32,581 loan records and 12 original columns.
+- Total original records: 32,581
+- Original features: 12
+- Target variable: `loan_status`
 
-The target variable is `loan_status`:
+Target definition:
 
 - `0` = No Default
 - `1` = Default
 
-### Dataset features
+### Features
 
 - `person_age`
 - `person_income`
@@ -46,7 +49,7 @@ The target variable is `loan_status`:
 - `cb_person_default_on_file`
 - `cb_person_cred_hist_length`
 
-The dataset contains missing values and duplicate records, which are handled during data cleaning.
+Data cleaning includes missing-value handling, duplicate analysis and checks for implausible values.
 
 ## 4. Technology Stack
 
@@ -57,15 +60,15 @@ The dataset contains missing values and duplicate records, which are handled dur
 | Visualization | Matplotlib, Seaborn |
 | Database | MySQL |
 | Machine Learning | Scikit-learn |
-| Model Explainability | SHAP |
+| Explainability | SHAP |
 | Web Application | Streamlit |
 | Model Persistence | Joblib |
-| Development Environment | VS Code |
+| Development | VS Code, Git, GitHub |
 
 ## 5. Project Workflow
 
-1. Data understanding and exploratory data analysis.
-2. MySQL database creation and CSV data import.
+1. Exploratory Data Analysis.
+2. MySQL database creation and data import.
 3. SQL-based credit risk analysis.
 4. Data quality audit and cleaning.
 5. Stratified train-test splitting.
@@ -76,10 +79,11 @@ The dataset contains missing values and duplicate records, which are handled dur
 10. Loan-grade sensitivity experiment.
 11. Classification threshold analysis.
 12. Final holdout evaluation.
-13. SHAP model explainability.
+13. SHAP explainability analysis.
 14. Model evaluation visualizations.
-15. Final prediction system development.
-16. Streamlit application development.
+15. Final prediction system.
+16. Streamlit application.
+17. Interest-rate sensitivity experiment.
 
 ## 6. Model Performance
 
@@ -102,12 +106,12 @@ Random Forest without Loan Grade is retained as the provisional final model.
 
 Reasons:
 
-- It achieves a ROC-AUC of 0.9209.
-- It avoids relying on the loan-grade feature.
-- It provides a useful balance of precision and recall.
-- It can be integrated into the prediction application.
+- ROC-AUC of 0.9209 on the holdout test set.
+- Does not depend on the loan-grade feature.
+- Provides a useful balance between precision and recall.
+- Can be integrated into the prediction application.
 
-Removing loan grade reduces performance slightly. This is a feature sensitivity experiment, not proof that the original feature caused data leakage.
+Removing loan grade reduces predictive performance slightly. This experiment alone does not establish that loan grade causes data leakage.
 
 ## 7. Classification Threshold Analysis
 
@@ -122,27 +126,49 @@ Two classification thresholds were evaluated on the final model.
 | False Positives | 264 | 174 |
 | False Negatives | 361 | 397 |
 
-A threshold of 0.55 improves precision and reduces false positives, but it also misses more actual defaulters.
+A threshold of 0.55 improves precision and reduces false positives, but also misses more actual defaulters.
 
-The 0.50 threshold is used in the current demonstration application. A real lending threshold would require business cost analysis and risk-policy approval.
+The current demonstration application uses a threshold of 0.50. A real lending threshold would require business cost analysis and risk-policy approval.
 
-## 8. Model Explainability
+## 8. SHAP Explainability
 
-SHAP (SHapley Additive exPlanations) was used to understand the influence of model features.
+SHAP (SHapley Additive exPlanations) was used to investigate the influence of features on model predictions.
 
-The top features by mean absolute SHAP value were:
+Top features by mean absolute SHAP value included:
 
-1. Loan interest rate
-2. Loan-to-income ratio
-3. Annual income
-4. Home ownership: RENT
-5. Loan intent: VENTURE
+1. Loan interest rate.
+2. Loan-to-income ratio.
+3. Annual income.
+4. Home ownership: RENT.
+5. Loan intent: VENTURE.
 
-SHAP helps explain model behaviour, but feature importance does not establish causation.
+SHAP explains model behaviour, but feature importance does not establish causation.
 
-## 9. Streamlit Application
+## 9. Interest-Rate Sensitivity Experiment
 
-The project includes an interactive web application.
+An additional experiment compared two Random Forest models using the same internal validation split from the training dataset.
+
+- Model A: Includes `loan_int_rate`.
+- Model B: Excludes `loan_int_rate`.
+
+| Metric | With Interest Rate | Without Interest Rate |
+|---|---:|---:|
+| Accuracy | 89.45% | 85.98% |
+| Precision | 76.14% | 67.62% |
+| Recall | 75.40% | 68.87% |
+| F1 Score | 75.76% | 68.24% |
+| ROC-AUC | 0.9223 | 0.8772 |
+| Average Precision | 0.8589 | 0.7900 |
+
+The experiment suggests that interest rate contains useful predictive information in this dataset.
+
+However, its availability at the actual loan decision stage must be verified before using it in a pre-approval prediction system.
+
+**Note:** These are internal validation results, not final holdout test results. They should not be directly compared with the holdout metrics in Section 6 as if they came from the same evaluation set.
+
+## 10. Streamlit Application
+
+The project includes an interactive Streamlit application.
 
 Users can enter applicant information and obtain:
 
@@ -152,59 +178,57 @@ Users can enter applicant information and obtain:
 
 The application uses the saved Random Forest model and preprocessing pipeline.
 
-## 10. Project Structure
+## 11. Project Structure
 
 ```text
 Loan_Default_Prediction_final/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── sql/
-│   ├── create_database.sql
-│   ├── import_data.sql
-│   └── analysis_queries.sql
-│
-├── src/
-│   ├── 01_eda.py
-│   ├── 02_sql_connection.py
-│   ├── 03_preprocessing.py
-│   ├── 03_import_to_mysql.py
-│   ├── 04_train_test_split.py
-│   ├── 05_preprocessing_pipeline.py
-│   ├── 06_logistic_regression.py
-│   ├── 07_random_forest.py
-│   ├── 08_feature_importance.py
-│   ├── 09_model_without_loan_grade.py
-│   ├── 09_data_quality_audit.py
-│   ├── 10_threshold_analysis.py
-│   ├── 11_final_holdout_evaluation.py
-│   ├── 12_shap_analysis.py
-│   ├── 13_model_evaluation_visualizations.py
-│   └── 14_final_prediction.py
-│
-├── models/
-│
-├── reports/
-│   ├── figures/
-│   └── model_comparison.csv
-│
-├── app/
-│   └── streamlit_app.py
-│
-├── requirements.txt
-├── README.md
-└── .gitignore
+|
+|-- data/
+|   |-- raw/
+|   |-- processed/
+|
+|-- sql/
+|   |-- create_database.sql
+|   |-- import_data.sql
+|   |-- analysis_queries.sql
+|
+|-- src/
+|   |-- 01_eda.py
+|   |-- 02_sql_connection.py
+|   |-- 03_preprocessing.py
+|   |-- 03_import_to_mysql.py
+|   |-- 04_train_test_split.py
+|   |-- 05_preprocessing_pipeline.py
+|   |-- 06_logistic_regression.py
+|   |-- 07_random_forest.py
+|   |-- 08_feature_importance.py
+|   |-- 09_model_without_loan_grade.py
+|   |-- 09_data_quality_audit.py
+|   |-- 10_threshold_analysis.py
+|   |-- 11_final_holdout_evaluation.py
+|   |-- 12_shap_analysis.py
+|   |-- 13_model_evaluation_visualizations.py
+|   |-- 14_final_prediction.py
+|   |-- 15_interest_rate_sensitivity.py
+|
+|-- models/
+|-- reports/
+|   |-- figures/
+|-- app/
+|   |-- streamlit_app.py
+|
+|-- requirements.txt
+|-- README.md
+|-- .gitignore
 ```
 
-## 11. Installation and Execution
+## 12. Installation and Execution
 
 ### Step 1: Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Loan_Default_Prediction_final
+git clone https://github.com/Prapti-kul/credit-risk-loan-default-prediction.git
+cd credit-risk-loan-default-prediction
 ```
 
 ### Step 2: Create a virtual environment
@@ -221,43 +245,53 @@ pip install -r requirements.txt
 
 ### Step 4: Prepare the dataset
 
-Place the downloaded Kaggle dataset at:
+Download the public Kaggle Credit Risk Dataset and place the CSV file at:
 
 ```text
 data/raw/credit_risk_dataset.csv
 ```
 
-### Step 5: Run the Streamlit application
+### Step 5: Prepare the model artifacts
+
+The trained model and preprocessing files are excluded from GitHub.
+
+Run the required training and preprocessing scripts to regenerate them. The Streamlit application requires:
+
+```text
+models/random_forest_without_grade.joblib
+models/preprocessor_without_grade.joblib
+```
+
+### Step 6: Run the Streamlit application
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
-The trained model and preprocessing files must also be available in the `models/` directory.
+## 13. Key Learning Outcomes
 
-## 12. Key Learning Outcomes
+- Exploratory data analysis and data quality auditing.
+- SQL database integration and analytical queries.
+- Data preprocessing and feature engineering.
+- Logistic Regression and Random Forest.
+- Classification metrics and threshold selection.
+- Feature sensitivity analysis.
+- SHAP-based model explainability.
+- Model persistence and prediction pipelines.
+- Streamlit application development.
+- Git and GitHub version control.
 
-- Practical SQL database integration.
-- Exploratory data analysis and data quality checks.
-- Handling missing values and duplicate records.
-- Machine learning classification.
-- Model comparison and evaluation.
-- Classification threshold trade-offs.
-- Feature importance and SHAP explainability.
-- Saving and reusing trained ML models.
-- Building an interactive Streamlit application.
+## 14. Limitations and Future Improvements
 
-## 13. Limitations and Future Improvements
-
-- Validate feature availability at the actual loan decision stage, especially interest rate.
+- Verify feature availability at the actual loan decision stage, particularly interest rate.
 - Perform probability calibration and deeper validation.
 - Evaluate fairness and potential bias across applicant groups.
 - Develop business-cost-based threshold selection.
 - Add automated input validation and monitoring.
-- Evaluate the model on representative, appropriately governed lending data before any real-world use.
+- Evaluate on representative, appropriately governed lending data before real-world use.
 
-## 14. Disclaimer
+## 15. Disclaimer
 
 This is an educational portfolio project built using a public Kaggle dataset. It is not an official Bajaj Finance project and does not use actual Bajaj Finance customer information.
 
-The predictions and risk categories are illustrative and must not be used to approve or reject real loan applications.
+Predictions and risk categories are illustrative and must not be used to approve or reject real loan applications.

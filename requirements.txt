@@ -1,0 +1,13 @@
+
+pandas
+numpy
+matplotlib
+seaborn
+scipy
+scikit-learn
+mysql-connector-python
+sqlalchemy
+python-dotenv
+shap
+streamlit
+joblib
